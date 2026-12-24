@@ -1,0 +1,44 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Overview
+
+PlugDrop: a native macOS app that downloads WordPress plugins and themes over SSH, meant for the Mac App Store. It replaces the Python/Bash tool in https://github.com/edfrutos/wp-downloader. UI text, comments and docs are in Spanish. `README.md` tracks what is done and what is next.
+
+Only the core package `DownloaderKit` exists so far; there is no Xcode project yet.
+
+## Commands
+
+Run from `DownloaderKit/`:
+
+```bash
+swift build
+Scripts/test.sh                      # all tests, against a temporary sshd on 127.0.0.1
+Scripts/test.sh --filter cancelar    # a single test
+swift test                           # only the tests that need no server
+swift run sshprobe                   # try a real server; prints usage without arguments
+```
+
+## Decisions
+
+- **macOS 14 minimum, built with Xcode 27** (which supports macOS 12 and later).
+- **Free, public, MIT.**
+- **Name**: PlugDrop. Avoid "WordPress" in the app name (trademark). The name still has to be reserved in App Store Connect.
+- **Rewrite instead of wrapping the old tool**: the App Sandbox rules out system Python, `/usr/bin/ssh` and reading `~/.ssh`. The user must pick the key file and destination folder, and the app keeps access with security-scoped bookmarks.
+- **Apple's `swift-nio-ssh` directly**: Citadel was rejected because it depends on a personal fork of that library. The cost is no RSA support, for user keys or host keys.
+
+## Architecture
+
+- `SSHTransport`: generic SSH (keys, host identity, connection, commands). Knows nothing about WordPress.
+- `WordPressAssets`: builds the remote commands to list and download assets on top of `SSHTransport`.
+- `sshprobe`: terminal tool for checking a real server without the app.
+
+Behaviour to preserve:
+
+- `SSHConnection.run` succeeds only on exit status 0, so a dropped connection never looks like a complete download. Downloads go to a `.part` file that is renamed on success.
+- An SSH channel close completes only when the server confirms it, which `sshd` delays while the command is alive. `CommandHandler.close` therefore doesn't wait; otherwise cancelling would hang.
+- Host keys are verified before any credential is sent. `KnownHosts` reports changed keys separately from unknown ones; never auto-accept a changed key.
+- Output is consumed with backpressure; don't buffer whole archives in memory.
+- Everything interpolated into a remote command must go through `shellQuoted`.
+- If the server has no `zip`, downloads fall back to `.tar.gz`, so check the extension of the returned URL.

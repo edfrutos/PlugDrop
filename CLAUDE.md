@@ -6,11 +6,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 PlugDrop: a native macOS app that downloads WordPress plugins and themes over SSH, meant for the Mac App Store. It replaces the Python/Bash tool in https://github.com/edfrutos/wp-downloader. UI text, comments and docs are in Spanish. `README.md` tracks what is done and what is next.
 
-Only the core package `DownloaderKit` exists so far; there is no Xcode project yet.
-
 ## Commands
 
-Run from `DownloaderKit/`:
+App, from the repo root (the ad hoc signature keeps the sandbox entitlements without a team):
+
+```bash
+xcodebuild -project PlugDrop.xcodeproj -scheme PlugDrop -destination 'generic/platform=macOS' -derivedDataPath build CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual build
+```
+
+Core package, from `DownloaderKit/`:
 
 ```bash
 swift build
@@ -23,12 +27,21 @@ swift run sshprobe                   # try a real server; prints usage without a
 ## Decisions
 
 - **macOS 14 minimum, built with Xcode 27** (which supports macOS 12 and later).
+- **Bundle ID**: `com.edefrutos.plugdrop`.
 - **Free, public, MIT.**
 - **Name**: PlugDrop. Avoid "WordPress" in the app name (trademark). The name still has to be reserved in App Store Connect.
 - **Rewrite instead of wrapping the old tool**: the App Sandbox rules out system Python, `/usr/bin/ssh` and reading `~/.ssh`. The user must pick the key file and destination folder, and the app keeps access with security-scoped bookmarks.
 - **Apple's `swift-nio-ssh` directly**: Citadel was rejected because it depends on a personal fork of that library. The cost is no RSA support, for user keys or host keys.
 
 ## Architecture
+
+The app (`PlugDrop/`) is SwiftUI over one `@Observable` `AppModel`, which owns the sites, the current connection and the download queue. The Xcode target uses a synchronized folder: files added under `PlugDrop/` join the target without editing `project.pbxproj`. CI builds the app and runs all the core tests with Xcode 27 on every push to `main`.
+
+- `FileAccess` holds everything about sandbox permissions. The private key is never copied: only a security-scoped bookmark is stored, and the key is read on each connection.
+- `HostQuestion` suspends the connection until the user answers the alert. Every path that abandons a connection must call `answerHostQuestion(false)`, or the continuation leaks.
+- The icon must fill the standard macOS shape (824×824 in 1024, see `Design/icono-1024.png`); otherwise macOS 26 and later draw it inside a grey plate.
+
+Core package (`DownloaderKit/`):
 
 - `SSHTransport`: generic SSH (keys, host identity, connection, commands). Knows nothing about WordPress.
 - `WordPressAssets`: builds the remote commands to list and download assets on top of `SSHTransport`.

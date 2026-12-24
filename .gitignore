@@ -6,3 +6,4 @@ Icon?
 DerivedData/
 xcuserdata/
 *.xcuserstate
+build/

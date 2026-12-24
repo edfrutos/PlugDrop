@@ -105,6 +105,9 @@ public final class SSHConnection: Sendable {
         return .connectionFailed((error as? IOError)?.description ?? "\(error)")
     }
 
+    /// Falso en cuanto se sabe que la conexión se ha cerrado.
+    public var isConnected: Bool { channel.isActive }
+
     public func close() async {
         try? await channel.close().get()
     }

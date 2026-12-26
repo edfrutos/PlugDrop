@@ -40,20 +40,24 @@ Apple deja en manos del desarrollador el cumplimiento de la normativa de exporta
 
 ## 4. Servidor para el revisor
 
-El revisor no puede probar la app sin un servidor. **No uses uno con sitios reales.**
+El revisor no puede probar la app sin un servidor. Hay un script para cada caso; los dos crean un `wp-content` de ejemplo, un usuario y una clave solo para la revisión.
 
-1. Crea un VPS pequeño con Debian o Ubuntu.
-2. Copia y ejecuta el script como root:
-   ```bash
-   scp AppStore/servidor-revision.sh root@IP:
-   ssh root@IP bash servidor-revision.sh
-   scp root@IP:plugdrop-revision ~/Downloads/
-   ```
-3. Pruébalo tú con PlugDrop antes de enviar la app.
-4. En *Información para la revisión de la app*, adjunta la clave en un ZIP. No la subas al repositorio.
-5. Borra el VPS cuando la app esté aprobada. Cada versión nueva necesitará uno.
+- **Servidor propio que ya está en uso:** `jaula-revision.sh`. El usuario queda encerrado en una carpeta de solo lectura y no ve el resto del servidor. Si algo falla, deshace los cambios.
+- **VPS nuevo y temporal:** `servidor-revision.sh`. No lo uses en un servidor con sitios reales, porque no crea la jaula.
 
-Desmarca *Se requiere inicio de sesión*, porque la app no tiene cuentas, y pega estas notas con la IP y la huella que muestra el script:
+```bash
+scp AppStore/jaula-revision.sh root@SERVIDOR:
+ssh root@SERVIDOR bash jaula-revision.sh crear
+scp root@SERVIDOR:plugdrop-revision ~/Downloads/
+```
+
+El puerto SSH debe estar abierto para cualquier país. Prueba el acceso con PlugDrop antes de enviar la app.
+
+En *Información para la revisión de la app*, adjunta la clave en un ZIP. No la subas al repositorio.
+
+Cuando la app esté aprobada, ejecuta `bash jaula-revision.sh borrar` (o borra el VPS). Cada versión nueva necesitará el acceso otra vez.
+
+Desmarca *Se requiere inicio de sesión*, porque la app no tiene cuentas, y pega estas notas con los datos que muestra el script:
 
 ```
 PlugDrop downloads WordPress plugins and themes from the user's own server over SSH. It has no accounts. The interface is in Spanish.
@@ -62,9 +66,9 @@ We have set up a test server for this review. The private key is in the attached
 
 1. Click "Nuevo sitio…" (New site).
 2. Dominio (Domain): demo.example
-3. Host o IP: [IP]
-4. Puerto (Port): 22
-5. Usuario (Username): revisor
+3. Host o IP: [HOST]
+4. Puerto (Port): [PUERTO]
+5. Usuario (Username): [USUARIO]
 6. Clave SSH (SSH key): click "Elegir…" and choose the file "plugdrop-revision". It has no passphrase.
 7. Ruta de wp-content (Path): /var/www/html/{domain}/wp-content
 8. Click "Guardar" (Save), then "Conectar" (Connect).

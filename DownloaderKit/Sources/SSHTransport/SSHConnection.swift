@@ -61,22 +61,21 @@ public final class SSHConnection: Sendable {
             }
 
         let channel: any Channel
+        let handshake: EventLoopFuture<Void>
         do {
-            channel = try await bootstrap.connect(host: server.host, port: server.port).get()
+            // Con IPv4 e IPv6 puede haber varios intentos: solo cuenta el canal que ganó. Hay que tomar
+            // su resultado aquí, en el event loop: después el servidor ya puede haber cerrado el canal.
+            (channel, handshake) = try await bootstrap.connect(host: server.host, port: server.port)
+                .flatMapThrowing { channel in
+                    (channel, try channel.pipeline.syncOperations.handler(type: HandshakeHandler.self).outcome)
+                }.get()
         } catch {
             throw connectError(error)
         }
 
         return try await withTaskCancellationHandler {
             do {
-                // Con IPv4 e IPv6 puede haber varios intentos: solo cuenta el canal que ganó
-                try await channel.eventLoop.flatSubmit {
-                    do {
-                        return try channel.pipeline.syncOperations.handler(type: HandshakeHandler.self).outcome
-                    } catch {
-                        return channel.eventLoop.makeFailedFuture(SSHError.connectionLost)
-                    }
-                }.get()
+                try await handshake.get()
                 try Task.checkCancellation()
             } catch {
                 channel.close(promise: nil)

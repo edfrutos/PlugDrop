@@ -17,6 +17,10 @@ struct ServerTests {
         try SSHPrivateKey(contentsOf: Data(contentsOf: dir.appendingPathComponent(name)))
     }
 
+    func keyFile(_ name: String) throws -> SSHKeyFile {
+        try SSHKeyFile(contentsOf: Data(contentsOf: dir.appendingPathComponent(name)))
+    }
+
     func connect(_ name: String = "ed25519") async throws -> SSHConnection {
         try await .connect(to: server, key: key(name)) { _ in true }
     }
@@ -46,8 +50,30 @@ struct ServerTests {
     }
 
     @Test func rechazaClavesNoAdmitidas() {
-        #expect(throws: SSHError.encryptedPrivateKey) { try key("cifrada") }
         #expect(throws: SSHError.unsupportedKeyType("RSA")) { try key("rsa") }
+        // Se detectan antes de pedir la contraseña
+        #expect(throws: SSHError.unsupportedKeyType("RSA")) { try keyFile("rsa-cifrada") }
+        #expect(throws: SSHError.unsupportedKeyCipher("aes256-gcm@openssh.com")) {
+            try keyFile("aes256-gcm@openssh.com")
+        }
+    }
+
+    @Test(arguments: ["aes256-ctr", "aes128-ctr", "aes256-cbc", "ecdsa-cifrada"])
+    func clavesConContraseña(_ name: String) throws {
+        let file = try keyFile(name)
+        #expect(file.isEncrypted)
+        let expected = try String(contentsOf: dir.appendingPathComponent(name + ".pub"), encoding: .utf8)
+        #expect(try expected.hasPrefix(file.privateKey(passphrase: "contraseña").publicKey))
+        #expect(throws: SSHError.wrongPassphrase) { try file.privateKey(passphrase: "otra") }
+        #expect(throws: SSHError.wrongPassphrase) { try file.privateKey(passphrase: "") }
+        #expect(throws: SSHError.encryptedPrivateKey) { try file.privateKey() }
+    }
+
+    @Test func conectaConClaveConContraseña() async throws {
+        let key = try keyFile("aes256-ctr").privateKey(passphrase: "contraseña")
+        let connection = try await SSHConnection.connect(to: server, key: key) { _ in true }
+        #expect(try await connection.output(of: "echo hola") == "hola\n")
+        await connection.close()
     }
 
     @Test func claveNoAutorizada() async {

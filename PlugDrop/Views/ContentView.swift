@@ -30,6 +30,12 @@ struct ContentView: View {
             Text(model.errorMessage ?? "")
         }
         .modifier(HostQuestionAlert())
+        .background {
+            // En su propia vista, para no competir con la hoja del editor
+            Color.clear.sheet(
+                item: Binding(get: { model.passphraseQuestion }, set: { if $0 == nil { model.cancelPassphrase() } })
+            ) { PassphraseSheet(question: $0) }
+        }
     }
 }
 

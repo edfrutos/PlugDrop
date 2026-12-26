@@ -4,6 +4,8 @@ public enum SSHError: Error, Equatable, Sendable {
     // Clave privada
     case invalidPrivateKey
     case encryptedPrivateKey
+    case wrongPassphrase
+    case unsupportedKeyCipher(String)
     case unsupportedKeyType(String)
     // Conexión
     case connectionFailed(String)
@@ -23,7 +25,11 @@ extension SSHError: LocalizedError {
         case .invalidPrivateKey:
             "El archivo no es una clave privada OpenSSH válida."
         case .encryptedPrivateKey:
-            "La clave está protegida con contraseña y todavía no se admite."
+            "La clave está protegida con contraseña."
+        case .wrongPassphrase:
+            "La contraseña de la clave no es correcta."
+        case .unsupportedKeyCipher(let cipher):
+            "La clave está protegida con un cifrado no admitido: \(cipher). Cambia su contraseña con «ssh-keygen -p -Z aes256-ctr -f» seguido de la ruta de la clave."
         case .unsupportedKeyType(let type):
             "Tipo de clave no admitido: \(type). Usa una clave Ed25519 o ECDSA."
         case .connectionFailed(let reason):

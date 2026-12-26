@@ -11,37 +11,18 @@ public struct SSHPrivateKey: Sendable {
     /// Clave pública en una línea, como en `authorized_keys`.
     public var publicKey: String { String(openSSHPublicKey: nioKey.publicKey) }
 
-    public init(contentsOf data: Data) throws {
-        guard let text = String(data: data, encoding: .utf8) else { throw SSHError.invalidPrivateKey }
-        try self.init(openSSH: text)
+    public init(contentsOf data: Data, passphrase: String? = nil) throws {
+        self = try SSHKeyFile(contentsOf: data).privateKey(passphrase: passphrase)
     }
 
-    public init(openSSH text: String) throws {
-        let lines = text.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }
-        guard let begin = lines.firstIndex(of: "-----BEGIN OPENSSH PRIVATE KEY-----") else {
-            if lines.contains(where: { $0.contains("BEGIN RSA PRIVATE KEY") }) {
-                throw SSHError.unsupportedKeyType("RSA")
-            }
-            throw SSHError.invalidPrivateKey
-        }
-        guard let end = lines.firstIndex(of: "-----END OPENSSH PRIVATE KEY-----"), begin < end,
-            let blob = Data(base64Encoded: lines[(begin + 1)..<end].joined())
-        else { throw SSHError.invalidPrivateKey }
+    public init(openSSH text: String, passphrase: String? = nil) throws {
+        self = try SSHKeyFile(openSSH: text).privateKey(passphrase: passphrase)
+    }
 
-        // Formato: openssh/PROTOCOL.key
-        var reader = Reader(blob)
-        guard try reader.bytes(15) == Array("openssh-key-v1\0".utf8) else { throw SSHError.invalidPrivateKey }
-        let cipher = try reader.text()
-        _ = try reader.string()  // kdf
-        _ = try reader.string()  // opciones del kdf
-        guard try reader.uint32() == 1 else { throw SSHError.invalidPrivateKey }
-        _ = try reader.string()  // clave pública
-        guard cipher == "none" else { throw SSHError.encryptedPrivateKey }
-
-        var secret = Reader(Data(try reader.string()))
-        guard try secret.uint32() == secret.uint32() else { throw SSHError.invalidPrivateKey }
+    /// Lee la parte privada, ya descifrada.
+    init(secret data: Data) throws {
+        var secret = Reader(data)
         let type = try secret.text()
-
         do {
             switch type {
             case "ssh-ed25519":
@@ -55,8 +36,6 @@ public struct SSHPrivateKey: Sendable {
                 nioKey = .init(p384Key: try .init(rawRepresentation: secret.scalar(48)))
             case "ecdsa-sha2-nistp521":
                 nioKey = .init(p521Key: try .init(rawRepresentation: secret.scalar(66)))
-            case "ssh-rsa":
-                throw SSHError.unsupportedKeyType("RSA")
             default:
                 throw SSHError.unsupportedKeyType(type)
             }
@@ -69,7 +48,7 @@ public struct SSHPrivateKey: Sendable {
 }
 
 /// Lector de los tipos binarios de SSH (RFC 4251 §5), con comprobación de límites.
-private struct Reader {
+struct Reader {
     private var rest: ArraySlice<UInt8>
 
     init(_ data: Data) { rest = Array(data)[...] }

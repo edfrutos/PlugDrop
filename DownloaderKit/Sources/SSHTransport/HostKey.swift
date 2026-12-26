@@ -14,8 +14,11 @@ public struct HostKey: Hashable, Sendable, Codable {
     /// Huella `SHA256:…`, igual que la que muestran `ssh` y `ssh-keygen -l`.
     public var fingerprint: String {
         let parts = openSSH.split(separator: " ")
-        let blob = parts.count > 1 ? Data(base64Encoded: String(parts[1])) ?? Data() : Data()
-        let hash = Data(SHA256.hash(data: blob)).base64EncodedString()
+        return Self.fingerprint(of: parts.count > 1 ? Data(base64Encoded: String(parts[1])) ?? Data() : Data())
+    }
+
+    static func fingerprint(of publicKey: Data) -> String {
+        let hash = Data(SHA256.hash(data: publicKey)).base64EncodedString()
         return "SHA256:" + hash.trimmingCharacters(in: ["="])
     }
 }

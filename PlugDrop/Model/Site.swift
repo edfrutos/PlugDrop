@@ -13,6 +13,8 @@ struct Site: Identifiable, Hashable, Codable, Sendable {
     /// Permiso del sandbox para volver a leer la clave. La clave en sí nunca se copia.
     var keyBookmark: Data?
     var keyName = ""
+    /// Huella de la clave, para saber qué contraseñas del llavero siguen en uso.
+    var keyFingerprint: String?
 
     var title: String { name.isEmpty ? domain : name }
 

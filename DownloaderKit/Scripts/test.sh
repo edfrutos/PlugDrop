@@ -13,7 +13,12 @@ ssh-keygen -q -t ed25519 -N '' -f "$DIR/ed25519"
 for bits in 256 384 521; do ssh-keygen -q -t ecdsa -b $bits -N '' -f "$DIR/ecdsa$bits"; done
 cat "$DIR"/*.pub > "$DIR/authorized"
 ssh-keygen -q -t ed25519 -N '' -f "$DIR/intrusa"
-ssh-keygen -q -t ed25519 -N 'secreta' -f "$DIR/cifrada"
+for cipher in aes256-ctr aes128-ctr aes256-cbc aes256-gcm@openssh.com; do
+  ssh-keygen -q -t ed25519 -N 'contraseña' -Z $cipher -f "$DIR/$cipher"
+done
+ssh-keygen -q -t ecdsa -b 521 -N 'contraseña' -a 40 -f "$DIR/ecdsa-cifrada"
+ssh-keygen -q -t rsa -b 2048 -N 'contraseña' -f "$DIR/rsa-cifrada"
+cat "$DIR"/aes256-ctr.pub >> "$DIR/authorized"
 ssh-keygen -q -t rsa -b 2048 -N '' -f "$DIR/rsa"
 ssh-keygen -q -t ed25519 -N '' -f "$DIR/host"
 ssh-keygen -lf "$DIR/host.pub" | awk '{print $2}' > "$DIR/host.fingerprint"
@@ -29,6 +34,7 @@ for name in woo "con 'comillas' y \$HOME" -raro; do
   cp -R "$CONTENT/plugins/$name" "$DIR/unpacked/$name/"
 done
 
+# Sin PerSourcePenalties, sshd bloquea 127.0.0.1 tras los fallos que provocan los propios tests
 cat > "$DIR/sshd_config" <<CONFIG
 Port $PORT
 ListenAddress 127.0.0.1
@@ -39,6 +45,7 @@ StrictModes no
 UsePAM no
 PasswordAuthentication no
 MaxStartups 100
+PerSourcePenalties no
 CONFIG
 /usr/sbin/sshd -D -f "$DIR/sshd_config" -E "$DIR/sshd.log" & PIDS+=($!)
 # Acepta conexiones y nunca responde

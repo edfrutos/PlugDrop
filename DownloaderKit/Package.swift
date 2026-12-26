@@ -11,7 +11,7 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/apple/swift-nio-ssh.git", .upToNextMinor(from: "0.15.5")),
         .package(url: "https://github.com/apple/swift-nio.git", from: "2.81.0"),
-        .package(url: "https://github.com/apple/swift-crypto.git", "3.0.0"..<"6.0.0"),
+        .package(url: "https://github.com/apple/swift-crypto.git", "4.0.0"..<"6.0.0"),
     ],
     targets: [
         // Conexión SSH genérica: no sabe nada de WordPress
@@ -23,8 +23,12 @@ let package = Package(
                 .product(name: "NIOPosix", package: "swift-nio"),
                 .product(name: "NIOConcurrencyHelpers", package: "swift-nio"),
                 .product(name: "Crypto", package: "swift-crypto"),
+                .product(name: "CryptoExtras", package: "swift-crypto"),
+                "CBcrypt",
             ]
         ),
+        // bcrypt de OpenSSH, para las claves protegidas con contraseña
+        .target(name: "CBcrypt"),
         // Listar y descargar plugins y temas
         .target(name: "WordPressAssets", dependencies: ["SSHTransport"]),
         // Herramienta de terminal para probar contra un servidor real

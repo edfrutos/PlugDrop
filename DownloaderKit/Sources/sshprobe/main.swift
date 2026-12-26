@@ -24,7 +24,9 @@ func path(_ text: String) -> URL { URL(fileURLWithPath: (text as NSString).expan
 
 do {
     let server = SSHServer(host: args[0], port: port, username: args[2])
-    let key = try SSHPrivateKey(contentsOf: Data(contentsOf: path(args[3])))
+    let file = try SSHKeyFile(contentsOf: Data(contentsOf: path(args[3])))
+    let passphrase = file.isEncrypted ? getpass("Contraseña de la clave: ").map { String(cString: $0) } : nil
+    let key = try file.privateKey(passphrase: passphrase)
     let known = try KnownHosts(file: path("~/.sshprobe/known_hosts.json"))
 
     let connection = try await SSHConnection.connect(to: server, key: key) { hostKey in

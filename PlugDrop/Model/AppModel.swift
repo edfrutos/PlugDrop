@@ -32,6 +32,16 @@ final class AppModel {
         fileprivate let answer: CheckedContinuation<Bool, Never>
     }
 
+    /// Contraseña pendiente para leer una clave protegida.
+    struct PassphraseQuestion: Identifiable {
+        let id = UUID()
+        let keyName: String
+        /// Solo si al borrar el sitio se sabrá qué contraseña quitar del llavero.
+        let canRemember: Bool
+        fileprivate let file: SSHKeyFile
+        fileprivate let answer: CheckedContinuation<SSHPrivateKey?, Never>
+    }
+
     private(set) var sites: [Site]
     var selectedSiteID: Site.ID? {
         didSet { if oldValue != selectedSiteID { reset() } }
@@ -52,10 +62,13 @@ final class AppModel {
     var editing: Site?
     var errorMessage: String?
     private(set) var hostQuestion: HostQuestion?
+    private(set) var passphraseQuestion: PassphraseQuestion?
 
     private let store = SiteStore()
     private var knownHosts: KnownHosts?
     private var connection: (site: Site, ssh: SSHConnection)?
+    /// Claves protegidas ya abiertas, por huella. Solo en memoria, hasta cerrar la app.
+    private var unlockedKeys: [String: SSHPrivateKey] = [:]
     private var loadTask: Task<Void, Never>?
     private var downloadTask: Task<Void, Never>?
 
@@ -87,6 +100,11 @@ final class AppModel {
     private func persist(_ updated: [Site]) -> Bool {
         do {
             try store.save(updated)
+            let unused = Set(sites.compactMap(\.keyFingerprint)).subtracting(updated.compactMap(\.keyFingerprint))
+            for fingerprint in unused {
+                unlockedKeys[fingerprint] = nil
+                Keychain.delete(fingerprint)
+            }
             sites = updated
             return true
         } catch {
@@ -97,7 +115,7 @@ final class AppModel {
 
     private func reset() {
         loadTask?.cancel()
-        answerHostQuestion(false)
+        abandonQuestions()
         connection = nil
         assets = []
         selection = []
@@ -108,9 +126,8 @@ final class AppModel {
 
     private func connect(to site: Site) async throws -> SSHConnection {
         if let connection, connection.site == site, connection.ssh.isConnected { return connection.ssh }
-        guard let bookmark = site.keyBookmark else { throw CocoaError(.fileNoSuchFile) }
-
-        let key = try SSHPrivateKey(contentsOf: FileAccess.readKey(bookmark))
+        let key = try await privateKey(for: site)
+        try Task.checkCancellation()
         let known = try knownHosts ?? KnownHosts(file: SiteStore.folder.appending(path: "known_hosts.json"))
         knownHosts = known
         let server = site.server
@@ -145,6 +162,68 @@ final class AppModel {
         guard let question = hostQuestion else { return }
         hostQuestion = nil
         question.answer.resume(returning: trusted)
+    }
+
+    private func privateKey(for site: Site) async throws -> SSHPrivateKey {
+        guard let bookmark = site.keyBookmark else { throw CocoaError(.fileNoSuchFile) }
+        let file = try SSHKeyFile(contentsOf: FileAccess.readKey(bookmark))
+        guard file.isEncrypted else { return try file.privateKey() }
+        if let key = unlockedKeys[file.fingerprint] { return key }
+
+        if let saved = Keychain.passphrase(for: file.fingerprint),
+            let key = try? await Self.unlock(file, with: saved)
+        {
+            unlockedKeys[file.fingerprint] = key
+            return key
+        }
+        try Task.checkCancellation()
+        cancelPassphrase()
+        let key = await withCheckedContinuation {
+            passphraseQuestion = PassphraseQuestion(
+                keyName: site.keyName, canRemember: site.keyFingerprint == file.fingerprint, file: file, answer: $0)
+        }
+        guard let key else { throw SSHError.encryptedPrivateKey }
+        return key
+    }
+
+    /// Fuera del hilo principal: descifrar la clave es lento a propósito.
+    private static func unlock(_ file: SSHKeyFile, with passphrase: String) async throws -> SSHPrivateKey {
+        try await Task.detached { try file.privateKey(passphrase: passphrase) }.value
+    }
+
+    /// Devuelve el mensaje de error, o `nil` si la contraseña abre la clave.
+    func submitPassphrase(_ passphrase: String, for question: PassphraseQuestion, remember: Bool) async -> String? {
+        let key: SSHPrivateKey
+        do {
+            key = try await Self.unlock(question.file, with: passphrase)
+        } catch {
+            return error.localizedDescription
+        }
+        // Puede haberse cancelado mientras se descifraba
+        guard passphraseQuestion?.id == question.id else { return nil }
+        let fingerprint = question.file.fingerprint
+        unlockedKeys[fingerprint] = key
+        if remember {
+            do { try Keychain.save(passphrase, for: fingerprint) } catch {
+                errorMessage = "No se pudo guardar la contraseña en el llavero. \(error.localizedDescription)"
+            }
+        } else {
+            Keychain.delete(fingerprint)
+        }
+        passphraseQuestion = nil
+        question.answer.resume(returning: key)
+        return nil
+    }
+
+    func cancelPassphrase() {
+        guard let question = passphraseQuestion else { return }
+        passphraseQuestion = nil
+        question.answer.resume(returning: nil)
+    }
+
+    private func abandonQuestions() {
+        answerHostQuestion(false)
+        cancelPassphrase()
     }
 
     // MARK: - Listado
@@ -221,7 +300,7 @@ final class AppModel {
 
     func cancelDownloads() {
         downloadTask?.cancel()
-        answerHostQuestion(false)
+        abandonQuestions()
     }
 
     private func fetch(

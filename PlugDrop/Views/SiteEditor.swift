@@ -6,6 +6,7 @@ struct SiteEditor: View {
     @Environment(\.dismiss) private var dismiss
     @State var site: Site
     @State private var keyError: String?
+    @State private var keyIsProtected = false
 
     private static let paths = [
         ("Plesk", "/var/www/vhosts/{domain}/httpdocs/wp-content"),
@@ -30,6 +31,10 @@ struct SiteEditor: View {
                                 .foregroundStyle(.secondary)
                             Button("Elegir…", action: chooseKey)
                         }
+                    }
+                    if keyIsProtected {
+                        Text("Clave protegida: se te pedirá la contraseña al conectar.")
+                            .foregroundStyle(.secondary).font(.callout)
                     }
                     if let keyError {
                         Text(keyError).foregroundStyle(.red).font(.callout)
@@ -76,9 +81,12 @@ struct SiteEditor: View {
     private func chooseKey() {
         do {
             guard let (bookmark, name) = try FileAccess.chooseKey() else { return }
-            _ = try SSHPrivateKey(contentsOf: FileAccess.readKey(bookmark))
+            let file = try SSHKeyFile(contentsOf: FileAccess.readKey(bookmark))
+            if !file.isEncrypted { _ = try file.privateKey() }
             site.keyBookmark = bookmark
             site.keyName = name
+            site.keyFingerprint = file.fingerprint
+            keyIsProtected = file.isEncrypted
             keyError = nil
         } catch {
             keyError = error.localizedDescription

@@ -1,7 +1,5 @@
 # Ficha en inglés (Estados Unidos)
 
-La interfaz está solo en español y la descripción lo avisa. Si se traduce la app, quita esa frase.
-
 ## Nombre
 ```
 PlugDrop
@@ -20,8 +18,6 @@ PlugDrop downloads the plugins and themes installed on your WordPress sites, str
 
 Use it to keep a copy before updating, move a plugin to another site, or recover a custom theme that only exists on the server.
 
-Please note: the app's interface is currently available in Spanish only.
-
 HOW IT WORKS
 1. Add your site: server, username, SSH key, and wp-content folder.
 2. Connect to see every installed plugin and theme.
@@ -33,6 +29,7 @@ FEATURES
 • Common paths for Plesk, cPanel, and VPS
 • Ed25519 and ECDSA keys, with or without a passphrase
 • Read-only: nothing changes on your server
+• Available in English and Spanish
 
 SECURE AND PRIVATE
 • Verifies the server's identity and warns you if it changes

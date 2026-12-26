@@ -69,9 +69,9 @@ struct AssetsView: View {
             Button {
                 model.chooseDestination()
             } label: {
-                Label(model.destination?.lastPathComponent ?? "Elegir carpeta…", systemImage: "folder")
+                Label(model.destination?.lastPathComponent ?? String(localized: "Elegir carpeta…"), systemImage: "folder")
             }
-            .help(model.destination?.path ?? "Carpeta de descarga")
+            .help(model.destination?.path ?? String(localized: "Carpeta de descarga"))
             Spacer()
             if model.isDownloading {
                 Button("Cancelar") { model.cancelDownloads() }

@@ -8,6 +8,8 @@
 
 **¿Qué necesito?** Un Mac con macOS 14 o posterior y acceso SSH a tu servidor con una clave privada.
 
+**¿En qué idiomas está?** Español e inglés, según el idioma del Mac. Para cambiar solo PlugDrop, ve a *Ajustes del Sistema → General → Idioma y región → Aplicaciones*.
+
 **¿Qué claves admite?** Ed25519 y ECDSA en formato OpenSSH, con o sin contraseña. Las claves RSA no se admiten; puedes crear otra en Terminal con `ssh-keygen -t ed25519` y añadir el archivo `.pub` a tu servidor.
 
 **No encuentro mi clave.** Suele estar en la carpeta oculta `.ssh` de tu carpeta de inicio. Elige el archivo sin `.pub`.

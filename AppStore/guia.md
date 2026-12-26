@@ -60,20 +60,20 @@ Cuando la app esté aprobada, ejecuta `bash jaula-revision.sh borrar` (o borra e
 Desmarca *Se requiere inicio de sesión*, porque la app no tiene cuentas, y pega estas notas con los datos que muestra el script:
 
 ```
-PlugDrop downloads WordPress plugins and themes from the user's own server over SSH. It has no accounts. The interface is in Spanish.
+PlugDrop downloads WordPress plugins and themes from the user's own server over SSH. It has no accounts. It is available in English and Spanish.
 
 We have set up a test server for this review. The private key is in the attached ZIP file; please unzip it first.
 
-1. Click "Nuevo sitio…" (New site).
-2. Dominio (Domain): demo.example
-3. Host o IP: [HOST]
-4. Puerto (Port): [PUERTO]
-5. Usuario (Username): [USUARIO]
-6. Clave SSH (SSH key): click "Elegir…" and choose the file "plugdrop-revision". It has no passphrase.
-7. Ruta de wp-content (Path): /var/www/html/{domain}/wp-content
-8. Click "Guardar" (Save), then "Conectar" (Connect).
-9. The app shows the server's fingerprint. It should be [HUELLA]. Click "Confiar" (Trust).
-10. Select a plugin, click "Descargar" (Download) and choose a folder.
+1. Click "New Site…".
+2. Domain: demo.example
+3. Host or IP: [HOST]
+4. Port: [PUERTO]
+5. Username: [USUARIO]
+6. SSH Key: click "Choose…" and choose the file "plugdrop-revision". It has no passphrase.
+7. wp-content Path: /var/www/html/{domain}/wp-content
+8. Click "Save", then "Connect".
+9. The app shows the server's fingerprint. It should be [HUELLA]. Click "Trust".
+10. Select a plugin, click "Download" and choose a folder.
 
 The app only reads from the server. It accesses only the key file and the folder chosen by the user.
 ```

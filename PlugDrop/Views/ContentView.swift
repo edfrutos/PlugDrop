@@ -102,16 +102,21 @@ private struct HostQuestionAlert: ViewModifier {
                     \(question.server.host) no presenta la identidad de siempre. Puede que lo hayan \
                     reinstalado, o que alguien esté suplantándolo. Continúa solo si conoces el motivo.
 
-                    Antes: \(previous.fingerprint)
-                    Ahora: \(question.key.fingerprint)
+                    Antes: \(breakable(previous.fingerprint))
+                    Ahora: \(breakable(question.key.fingerprint))
                     """)
             } else {
                 Text("""
                     Es la primera vez que conectas con \(question.server.host). Si puedes, comprueba que su huella es:
 
-                    \(question.key.fingerprint)
+                    \(breakable(question.key.fingerprint))
                     """)
             }
         }
     }
+}
+
+/// Permite cortar la huella en cualquier punto; si no, macOS puede añadirle un guion al partirla.
+private func breakable(_ fingerprint: String) -> String {
+    fingerprint.map(String.init).joined(separator: "\u{200B}")
 }

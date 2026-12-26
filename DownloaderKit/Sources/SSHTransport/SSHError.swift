@@ -23,31 +23,31 @@ extension SSHError: LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .invalidPrivateKey:
-            "El archivo no es una clave privada OpenSSH válida."
+            localized("El archivo no es una clave privada OpenSSH válida.")
         case .encryptedPrivateKey:
-            "La clave está protegida con contraseña."
+            localized("La clave está protegida con contraseña.")
         case .wrongPassphrase:
-            "La contraseña de la clave no es correcta."
+            localized("La contraseña de la clave no es correcta.")
         case .unsupportedKeyCipher(let cipher):
-            "La clave está protegida con un cifrado no admitido: \(cipher). Cambia su contraseña con «ssh-keygen -p -Z aes256-ctr -f» seguido de la ruta de la clave."
+            localized("La clave está protegida con un cifrado no admitido: %@. Cambia su contraseña con «ssh-keygen -p -Z aes256-ctr -f» seguido de la ruta de la clave.", cipher)
         case .unsupportedKeyType(let type):
-            "Tipo de clave no admitido: \(type). Usa una clave Ed25519 o ECDSA."
+            localized("Tipo de clave no admitido: %@. Usa una clave Ed25519 o ECDSA.", type)
         case .connectionFailed(let reason):
-            "No se pudo conectar con el servidor: \(reason)"
+            localized("No se pudo conectar con el servidor: %@", reason)
         case .timedOut:
-            "El servidor no respondió a tiempo."
+            localized("El servidor no respondió a tiempo.")
         case .hostKeyRejected:
-            "La identidad del servidor no es de confianza."
+            localized("La identidad del servidor no es de confianza.")
         case .authenticationFailed:
-            "El servidor rechazó el usuario o la clave."
+            localized("El servidor rechazó el usuario o la clave.")
         case .connectionLost:
-            "Se perdió la conexión con el servidor."
+            localized("Se perdió la conexión con el servidor.")
         case .commandRejected:
-            "El servidor no permite ejecutar comandos."
+            localized("El servidor no permite ejecutar comandos.")
         case .commandFailed(let status, let message):
-            message.isEmpty ? "El comando falló con código \(status)." : message
+            message.isEmpty ? localized("El comando falló con código %@.", String(status)) : message
         case .outputTooLarge:
-            "La respuesta del servidor es demasiado grande."
+            localized("La respuesta del servidor es demasiado grande.")
         }
     }
 }

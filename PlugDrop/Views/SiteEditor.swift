@@ -27,7 +27,7 @@ struct SiteEditor: View {
                     TextField("Usuario", text: $site.username)
                     LabeledContent("Clave SSH") {
                         HStack {
-                            Text(site.keyName.isEmpty ? "Sin elegir" : site.keyName)
+                            Text(site.keyName.isEmpty ? String(localized: "Sin elegir") : site.keyName)
                                 .foregroundStyle(.secondary)
                             Button("Elegir…", action: chooseKey)
                         }

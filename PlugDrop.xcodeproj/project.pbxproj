@@ -60,6 +60,7 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				es,
+				en,
 				Base,
 			);
 			mainGroup = 504C55470000000000000005;
@@ -118,6 +119,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.edefrutos.plugdrop;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
 			};
 			name = Debug;
 		};
@@ -142,6 +144,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.edefrutos.plugdrop;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
 			};
 			name = Release;
 		};

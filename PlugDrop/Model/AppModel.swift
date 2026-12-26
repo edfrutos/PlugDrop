@@ -205,7 +205,8 @@ final class AppModel {
         unlockedKeys[fingerprint] = key
         if remember {
             do { try Keychain.save(passphrase, for: fingerprint) } catch {
-                errorMessage = "No se pudo guardar la contraseña en el llavero. \(error.localizedDescription)"
+                errorMessage = String(
+                    localized: "No se pudo guardar la contraseña en el llavero. \(error.localizedDescription)")
             }
         } else {
             Keychain.delete(fingerprint)

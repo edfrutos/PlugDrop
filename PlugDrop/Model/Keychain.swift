@@ -23,7 +23,7 @@ enum Keychain {
         delete(fingerprint)
         let item = query(fingerprint).merging([
             kSecValueData: Data(passphrase.utf8),
-            kSecAttrLabel: "PlugDrop: clave SSH",
+            kSecAttrLabel: String(localized: "PlugDrop: clave SSH"),
         ]) { $1 }
         let status = SecItemAdd(item as CFDictionary, nil)
         guard status == errSecSuccess else {

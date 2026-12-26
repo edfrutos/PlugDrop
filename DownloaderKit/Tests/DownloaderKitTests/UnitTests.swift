@@ -9,6 +9,11 @@ import Testing
     #expect(shellQuoted("x'; rm -rf /; '") == #"'x'\''; rm -rf /; '\'''"#)
 }
 
+@Test func mensajesConDatos() {
+    #expect(SSHError.unsupportedKeyType("RSA").errorDescription == "Tipo de clave no admitido: RSA. Usa una clave Ed25519 o ECDSA.")
+    #expect(SSHError.commandFailed(status: 3, message: "").errorDescription == "El comando falló con código 3.")
+}
+
 @Test func clavesNoValidas() {
     #expect(throws: SSHError.invalidPrivateKey) { try SSHPrivateKey(openSSH: "hola") }
     #expect(throws: SSHError.unsupportedKeyType("RSA")) {

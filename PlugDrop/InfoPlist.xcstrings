@@ -1,0 +1,22 @@
+{
+  "sourceLanguage" : "es",
+  "strings" : {
+    "NSLocalNetworkUsageDescription" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PlugDrop needs access to the local network to connect to SSH servers on it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PlugDrop necesita acceso a la red local para conectar con servidores SSH que estén en ella."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -10,6 +10,7 @@ App nativa para macOS que descarga plugins y temas de WordPress desde tu servido
 - [x] Proyecto de Xcode y primera interfaz SwiftUI
 - [x] Perfiles de servidor y acceso a clave y carpeta con los permisos del *sandbox*
 - [x] Claves protegidas con contraseña
+- [x] Interfaz en español e inglés
 - [ ] Icono redibujado a 1024 px reales (el actual está ampliado)
 - [x] [Privacidad](PRIVACIDAD.md), [soporte](SOPORTE.md) y textos de App Store Connect en español e inglés
 - [ ] Servidor de prueba para el revisor, declaración de cifrado y envío ([guía](AppStore/guia.md))

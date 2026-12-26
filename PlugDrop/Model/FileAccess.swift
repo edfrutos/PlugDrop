@@ -6,8 +6,8 @@ enum FileAccess {
     /// El usuario elige su clave SSH. Devuelve el permiso y el nombre del archivo.
     static func chooseKey() throws -> (bookmark: Data, name: String)? {
         let panel = NSOpenPanel()
-        panel.message = "Elige tu clave privada SSH (el archivo sin .pub)"
-        panel.prompt = "Elegir"
+        panel.message = String(localized: "Elige tu clave privada SSH (el archivo sin .pub)")
+        panel.prompt = String(localized: "Elegir")
         panel.showsHiddenFiles = true
         // En el sandbox, la carpeta de inicio es la del contenedor; esta es la real
         if let home = getpwuid(getuid())?.pointee.pw_dir {
@@ -38,8 +38,8 @@ enum FileAccess {
 
     static func chooseFolder() -> URL? {
         let panel = NSOpenPanel()
-        panel.message = "Elige dónde guardar las descargas"
-        panel.prompt = "Elegir"
+        panel.message = String(localized: "Elige dónde guardar las descargas")
+        panel.prompt = String(localized: "Elegir")
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
         panel.canCreateDirectories = true

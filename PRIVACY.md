@@ -8,7 +8,7 @@
 
 - **Your sites:** name, domain, server address, port, username, and path.
 - **Permission to read your SSH key.** The key is not copied: it is read from the file you chose each time you connect.
-- **The key's passphrase**, only if you select “Recordar en el llavero” (remember in keychain). It is stored in the macOS keychain and deleted when you remove the last site that uses that key.
+- **The key's passphrase**, only if you select “Remember in Keychain”. It is stored in the macOS keychain and deleted when you remove the last site that uses that key.
 - **The identity of the servers you trust**, to warn you if it changes.
 - **The download folder** you choose.
 

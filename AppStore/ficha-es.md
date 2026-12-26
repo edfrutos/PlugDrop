@@ -29,6 +29,7 @@ CARACTERÍSTICAS
 • Rutas habituales de Plesk, cPanel y VPS
 • Claves Ed25519 y ECDSA, con o sin contraseña
 • Solo lee: no cambia nada en tu servidor
+• En español y en inglés
 
 SEGURA Y PRIVADA
 • Comprueba la identidad del servidor y te avisa si cambia

@@ -99,7 +99,7 @@ public final class SSHConnection: Sendable {
             if let first = error.connectionErrors.first {
                 return .connectionFailed((first.error as? IOError)?.description ?? "\(first.error)")
             }
-            return .connectionFailed("no se encontró el servidor \(error.host)")
+            return .connectionFailed(localized("no se encontró el servidor %@", error.host))
         }
         return .connectionFailed((error as? IOError)?.description ?? "\(error)")
     }
@@ -399,7 +399,7 @@ private final class CommandHandler: ChannelDuplexHandler {
         case let event as SSHChannelRequestEvent.ExitStatus:
             result.exited(Int(event.exitStatus))
         case let event as SSHChannelRequestEvent.ExitSignal:
-            result.failed(.commandFailed(status: -1, message: "Comando interrumpido (\(event.signalName))"))
+            result.failed(.commandFailed(status: -1, message: localized("Comando interrumpido (%@)", event.signalName)))
         case is ChannelFailureEvent:
             result.failed(.commandRejected)
             context.close(promise: nil)

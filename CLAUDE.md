@@ -33,17 +33,22 @@ swift run sshprobe                   # try a real server; prints usage without a
 - **Rewrite instead of wrapping the old tool**: the App Sandbox rules out system Python, `/usr/bin/ssh` and reading `~/.ssh`. The user must pick the key file and destination folder, and the app keeps access with security-scoped bookmarks.
 - **Apple's `swift-nio-ssh` directly**: Citadel was rejected because it depends on a personal fork of that library. The cost is no RSA support, for user keys or host keys.
 
+- **App Store listing** in Spanish (primary) and English, in `AppStore/`; `guia.md` has the submission steps. Update `PRIVACIDAD.md` and `PRIVACY.md` together whenever the app stores or sends something new. The interface is Spanish only, and the English listing says so.
+
 ## Architecture
 
 The app (`PlugDrop/`) is SwiftUI over one `@Observable` `AppModel`, which owns the sites, the current connection and the download queue. The Xcode target uses a synchronized folder: files added under `PlugDrop/` join the target without editing `project.pbxproj`. CI builds the app and runs all the core tests with Xcode 27 on every push to `main`.
 
 - `FileAccess` holds everything about sandbox permissions. The private key is never copied: only a security-scoped bookmark is stored, and the key is read on each connection.
 - `HostQuestion` suspends the connection until the user answers the alert. Every path that abandons a connection must call `answerHostQuestion(false)`, or the continuation leaks.
+- Passphrases: the public half of an encrypted key is readable, so its fingerprint identifies the key in the keychain and in the in-memory cache. "Remember" is offered only when the site knows that fingerprint, because deleting the last site using it is what removes the keychain entry. `PassphraseQuestion` follows the same rule as `HostQuestion`: abandon it with `cancelPassphrase()`.
+- `Credits.rtf` holds the third-party licences shown in the About panel. Regenerate it with `python3 Scripts/credits.py` when dependencies change.
 - The icon must fill the standard macOS shape (824×824 in 1024, see `Design/icono-1024.png`); otherwise macOS 26 and later draw it inside a grey plate.
 
 Core package (`DownloaderKit/`):
 
 - `SSHTransport`: generic SSH (keys, host identity, connection, commands). Knows nothing about WordPress.
+- `CBcrypt`: Blowfish and bcrypt from OpenSSH, only to decrypt passphrase-protected keys. Only `SSHKeyFile` uses it.
 - `WordPressAssets`: builds the remote commands to list and download assets on top of `SSHTransport`.
 - `sshprobe`: terminal tool for checking a real server without the app.
 

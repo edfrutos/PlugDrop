@@ -2,7 +2,7 @@
 
 App nativa para macOS que descarga plugins y temas de WordPress desde tu servidor por SSH. Gratuita y de código abierto.
 
-> **En desarrollo.** La app ya compila y tiene su primera interfaz, pero aún no está publicada. Mientras tanto puedes usar [WP Asset Downloader](https://github.com/edfrutos/wp-downloader), la versión anterior en Python y Bash.
+> **En revisión.** La versión 1.0 está enviada a la Mac App Store y pendiente de la aprobación de Apple. Mientras tanto puedes usar [WP Asset Downloader](https://github.com/edfrutos/wp-downloader), la versión anterior en Python y Bash.
 
 ## Estado
 
@@ -13,7 +13,7 @@ App nativa para macOS que descarga plugins y temas de WordPress desde tu servido
 - [x] Interfaz en español e inglés
 - [ ] Icono redibujado a 1024 px reales (el actual está ampliado)
 - [x] [Privacidad](PRIVACIDAD.md), [soporte](SOPORTE.md) y textos de App Store Connect en español e inglés
-- [ ] Servidor de prueba para el revisor, declaración de cifrado y envío ([guía](AppStore/guia.md))
+- [x] Servidor de prueba para el revisor, declaración de cifrado y envío ([guía](AppStore/guia.md))
 - [ ] Publicación en la Mac App Store
 
 ## Requisitos
